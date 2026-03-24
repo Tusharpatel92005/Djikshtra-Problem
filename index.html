@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMTS Shortest Route Optimization | Dijkstra's Algorithm</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Navigation Bar */
+        nav {
+            background: #ffffff;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 4px 10px rgba(30, 60, 114, 0.3);
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-text h1 {
+            font-size: 1.4rem;
+            color: #1e3c72;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .logo-text p {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 0.5rem;
+            padding: 0;
+            margin: 0;
+        }
+
+        nav a {
+            color: #1e3c72;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        nav a:hover {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(30, 60, 114, 0.3);
+        }
+
+        nav a.active {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+        }
+
+        /* Section Styles */
+        section {
+            max-width: 1200px;
+            margin: 2.5rem auto;
+            padding: 3rem 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeInUp 0.6s ease-in;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #1e3c72;
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        h2 {
+            color: #2a5298;
+            font-size: 2.2rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 4px solid #1e3c72;
+            padding-bottom: 0.8rem;
+            font-weight: 700;
+        }
+
+        h3 {
+            color: #1e3c72;
+            font-size: 1.6rem;
+            margin: 1.5rem 0 1rem 0;
+            font-weight: 600;
+        }
+
+        p {
+            margin-bottom: 1.2rem;
+            text-align: justify;
+            font-size: 1.08rem;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #2a5298;
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+
+        /* Card Styles */
+        .card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            border-left: 5px solid #1e3c72;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 8px 20px rgba(30, 60, 114, 0.3);
+        }
+
+        /* Pseudocode Styles */
+        .pseudocode {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 2rem;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.98rem;
+            line-height: 2;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .pseudocode .keyword {
+            color: #f472b6;
+            font-weight: bold;
+        }
+
+        .pseudocode .comment {
+            color: #86efac;
+            font-style: italic;
+        }
+
+        .pseudocode .function {
+            color: #60a5fa;
+        }
+
+        /* Input Styles */
+        .input-group {
+            margin: 1.5rem 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.6rem;
+            font-weight: 700;
+            color: #1e3c72;
+            font-size: 1.05rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.9rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1e3c72;
+            box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 1.1rem 3rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(30, 60, 114, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(30, 60, 114, 0.6);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        /* Graph Canvas */
+        #graphCanvas {
+            border: 3px solid #1e3c72;
+            border-radius: 10px;
+            margin: 2rem auto;
+            display: block;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 1.2rem;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            font-weight: 700;
+            font-size: 1.05rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            background: white;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        tr:hover td {
+            background: #f1f5f9;
+        }
+
+        .complexity-table td:first-child {
+            font-weight: 700;
+            background: #f8fafc;
+            width: 40%;
+            text-align: left;
+            padding-left: 2rem;
+        }
+
+        /* Result Styles */
+        .result {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            padding: 2.5rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .result h3 {
+            color: #1e3c72;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1e3c72;
+            margin: 1.5rem 0;
+        }
+
+        .route-path {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2a5298;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Step Info */
+        .step-info {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 8px;
+            animation: slideIn 0.5s ease;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, rgba(30, 60, 114, 0.95), rgba(42, 82, 152, 0.95)), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><rect fill="%231e3c72" width="1200" height="600"/><path fill="%232a5298" d="M0 300L50 280C100 260 200 220 300 220C400 220 500 260 600 270C700 280 800 260 900 250C1000 240 1100 240 1150 240L1200 240L1200 600L0 600Z" opacity="0.5"/></svg>');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+            border-radius: 15px;
+        }
+
+        .hero h1 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            color: white;
+            font-size: 1.3rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Distance Table */
+        #distanceTable {
+            margin: 2rem 0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 1.5rem 0;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2.5rem;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            margin-top: 3rem;
+            font-size: 1.05rem;
+        }
+
+        footer p {
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Home Page Logo Section */
+        .home-logo-section {
+            text-align: center;
+            padding: 3rem 0;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .home-logo {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 2rem;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            box-shadow: 0 10px 30px rgba(30, 60, 114, 0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .home-logo-text {
+            margin-top: 1.5rem;
+        }
+
+        .home-logo-text h1 {
+            font-size: 3rem;
+            color: #1e3c72;
+            margin-bottom: 0.5rem;
+        }
+
+        .home-logo-text h2 {
+            font-size: 1.5rem;
+            color: #2a5298;
+            border: none;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .home-logo-text p {
+            font-size: 1.1rem;
+            color: #64748b;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border-top: 4px solid #1e3c72;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 25px rgba(30, 60, 114, 0.3);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            color: #1e3c72;
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+        }
+
+        .feature-card p {
+            color: #64748b;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .logo-text h1 {
+                font-size: 1.1rem;
+            }
+
+            .logo-text p {
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                gap: 0.3rem;
+            }
+
+            nav a {
+                font-size: 0.85rem;
+                padding: 0.6rem 1rem;
+            }
+
+            .logo-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.7rem;
+            }
+
+            section {
+                padding: 2rem 1.5rem;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 0.8rem 0.5rem;
+            }
+
+            .home-logo {
+                width: 120px;
+                height: 120px;
+                font-size: 4rem;
+            }
+
+            .home-logo-text h1 {
+                font-size: 2rem;
+            }
+
+            .home-logo-text h2 {
+                font-size: 1.2rem;
+            }
+        }
+
+        .highlight-text {
+            color: #1e3c72;
+            font-weight: 700;
+        }
+
+        .bus-icon {
+            font-size: 1.5rem;
+            margin-right: 0.5rem;
+        }
+
+        ul {
+            margin-left: 2rem;
+            margin-top: 1rem;
+        }
+
+        li {
+            margin-bottom: 0.8rem;
+            font-size: 1.05rem;
+            color: #555;
+        }
+
+        .predefined-graph {
+            background: #e0f2fe;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            border: 2px solid #0284c7;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .secondary-button {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        }
+
+        .reset-button {
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav>
+        <div class="nav-container">
+            <div class="nav-logo">
+                <div class="logo-icon">🚌</div>
+                <div class="logo-text">
+                    <h1>AMTS Route Optimizer</h1>
+                    <p>Powered by Dijkstra's Algorithm</p>
+                </div>
+            </div>
+            <ul>
+                <li><a href="#home">🏠 Home</a></li>
+                <li><a href="#problem">📋 Problem</a></li>
+                <li><a href="#algorithm">⚙️ Algorithm</a></li>
+                <li><a href="#simulation">🎮 Simulation</a></li>
+                <li><a href="#complexity">📊 Complexity</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Home Section -->
+    <section id="home">
+        <div class="home-logo-section">
+            <div class="home-logo">🚌</div>
+            <div class="home-logo-text">
+                <h1>AMTS Shortest Route Optimization</h1>
+                <h2>Using Dijkstra's Algorithm</h2>
+                <p>
+                    An intelligent route optimization system for Ahmedabad Municipal Transport Service (AMTS) 
+                    that finds the shortest path between bus stops using advanced graph algorithms.
+                </p>
+            </div>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Optimal Routing</h3>
+                <p>Find the shortest and most efficient route between any two bus stops in the AMTS network</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Real-time Visualization</h3>
+                <p>Watch Dijkstra's algorithm work step-by-step with interactive graph visualization</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💡</div>
+                <h3>Educational Tool</h3>
+                <p>Learn graph algorithms through practical application in public transportation</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>About AMTS (Ahmedabad Municipal Transport Service)</h3>
+            <p>
+                The <span class="highlight-text">Ahmedabad Municipal Transport Service (AMTS)</span> is the primary public bus 
+                service provider in Ahmedabad, Gujarat, India. Operating since 1947, AMTS serves millions of commuters daily 
+                across the city, connecting various neighborhoods, commercial areas, and important landmarks.
+            </p>
+            <p>
+                With over 350 buses running on multiple routes covering approximately 600 kilometers of road network, 
+                AMTS plays a crucial role in the city's transportation infrastructure. The service connects key areas including 
+                Kalupur Railway Station, Maninagar, Satellite, Vastrapur, Gota, Naroda, and many other localities.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Why Route Optimization Matters</h3>
+            <p>
+                In modern urban transportation systems, <span class="highlight-text">route optimization</span> is critical for:
+            </p>
+            <ul>
+                <li><strong>Reduced Travel Time:</strong> Passengers reach destinations faster, improving overall experience</li>
+                <li><strong>Fuel Efficiency:</strong> Shorter routes mean less fuel consumption and reduced operational costs</li>
+                <li><strong>Environmental Impact:</strong> Optimized routes reduce carbon emissions and air pollution</li>
+                <li><strong>Better Resource Utilization:</strong> Efficient routing allows better fleet management</li>
+                <li><strong>Cost Reduction:</strong> Lower operational costs can translate to affordable fares for commuters</li>
+                <li><strong>Improved Scheduling:</strong> Accurate route calculations enable better time-table planning</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>Why Dijkstra's Algorithm?</h3>
+            <p>
+                <span class="highlight-text">Dijkstra's Algorithm</span> is perfectly suited for AMTS route optimization because:
+            </p>
+            <ul>
+                <li>It finds the shortest path between any two bus stops in the network</li>
+                <li>It handles weighted graphs (distances between stops)</li>
+                <li>It guarantees optimal solution for non-negative edge weights</li>
+                <li>It can be efficiently implemented for real-world transportation networks</li>
+                <li>It provides step-by-step route planning capabilities</li>
+            </ul>
+        </div>
+
+        <div class="card" style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border-left-color: #2a5298;">
+            <h3>📚 About This Project</h3>
+            <p><strong>Course:</strong> Design and Analysis of Algorithms (DAA)</p>
+            <p><strong>Algorithm:</strong> Dijkstra's Single-Source Shortest Path Algorithm</p>
+            <p><strong>Application:</strong> Public Transportation Route Optimization</p>
+            <p><strong>System:</strong> Ahmedabad Municipal Transport Service (AMTS)</p>
+            <p style="margin-top: 1.5rem;">
+                This project demonstrates the practical application of graph algorithms in solving real-world 
+                transportation problems. It combines theoretical computer science concepts with interactive 
+                visualization to create an educational and functional tool.
+            </p>
+        </div>
+    </section>
+
+    <!-- Problem Statement Section -->
+    <section id="problem">
+        <h2>Problem Statement</h2>
+
+        <div class="card">
+            <h3>The Shortest Path Problem</h3>
+            <p>
+                The <span class="highlight-text">Shortest Path Problem</span> is a fundamental problem in graph theory and 
+                network optimization. Given a weighted graph where:
+            </p>
+            <ul>
+                <li><strong>Vertices (Nodes)</strong> represent locations or points of interest</li>
+                <li><strong>Edges</strong> represent connections between vertices</li>
+                <li><strong>Weights</strong> represent the cost, distance, or time between connected vertices</li>
+            </ul>
+            <p>
+                The goal is to find the path from a source vertex to a destination vertex such that the sum of edge weights 
+                along the path is minimized.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>AMTS Route Optimization Problem</h3>
+            <p>
+                In the context of AMTS, we can model the bus network as a <span class="highlight-text">weighted graph</span>:
+            </p>
+            <ul>
+                <li><strong>Bus Stops</strong> are represented as <strong>vertices/nodes</strong></li>
+                <li><strong>Bus Routes</strong> between stops are represented as <strong>edges</strong></li>
+                <li><strong>Distances</strong> (in kilometers) between stops are represented as <strong>edge weights</strong></li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>Problem Definition</h3>
+            <p><strong>Given:</strong></p>
+            <ul>
+                <li>A graph G = (V, E) representing the AMTS bus network</li>
+                <li>V = set of all bus stops in Ahmedabad</li>
+                <li>E = set of direct routes between bus stops</li>
+                <li>Weight function w(u, v) = distance between bus stops u and v</li>
+                <li>Source bus stop S (starting point)</li>
+                <li>Destination bus stop D (ending point)</li>
+            </ul>
+            <p><strong>Find:</strong></p>
+            <ul>
+                <li>The shortest path from S to D</li>
+                <li>Total distance of the shortest route</li>
+                <li>Sequence of bus stops to follow</li>
+            </ul>
+            <p><strong>Constraint:</strong></p>
+            <ul>
+                <li>All edge weights (distances) must be non-negative: w(u, v) ≥ 0</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>Real-World Application</h3>
+            <p>
+                This optimization helps AMTS in multiple ways:
+            </p>
+            <ul>
+                <li><strong>Route Planning:</strong> Design efficient bus routes connecting multiple stops</li>
+                <li><strong>Navigation Systems:</strong> Provide passengers with shortest route information</li>
+                <li><strong>Emergency Response:</strong> Find quickest routes for emergency services</li>
+                <li><strong>Traffic Management:</strong> Identify bottlenecks and plan alternative routes</li>
+                <li><strong>Network Expansion:</strong> Analyze where new routes would be most beneficial</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Algorithm Section -->
+    <section id="algorithm">
+        <h2>Dijkstra's Algorithm</h2>
+
+        <div class="card">
+            <h3>Algorithm Overview</h3>
+            <p>
+                <span class="highlight-text">Dijkstra's Algorithm</span>, developed by Dutch computer scientist Edsger W. Dijkstra 
+                in 1956, is a greedy algorithm that solves the single-source shortest path problem for graphs with non-negative 
+                edge weights.
+            </p>
+            <p>
+                The algorithm maintains a set of vertices whose shortest distance from the source has been determined. 
+                In each step, it selects the unvisited vertex with the smallest tentative distance, marks it as visited, 
+                and updates the distances of its neighboring vertices.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Key Assumptions</h3>
+            <ul>
+                <li><strong>Non-negative Weights:</strong> All edge weights must be ≥ 0 (distances cannot be negative)</li>
+                <li><strong>Connected Graph:</strong> There exists a path from source to all other vertices</li>
+                <li><strong>Directed or Undirected:</strong> Algorithm works for both types of graphs</li>
+                <li><strong>Single Source:</strong> Finds shortest paths from one source to all vertices</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>Algorithm Components</h3>
+            <p><strong>Data Structures Used:</strong></p>
+            <ul>
+                <li><strong>Distance Array:</strong> Stores shortest distance from source to each vertex</li>
+                <li><strong>Visited Set:</strong> Tracks vertices whose shortest distance is finalized</li>
+                <li><strong>Parent Array:</strong> Stores the path by tracking previous vertex in shortest path</li>
+                <li><strong>Priority Queue:</strong> (Optional) Efficiently selects vertex with minimum distance</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>Step-by-Step Working</h3>
+            <p><strong>Step 1: Initialization</strong></p>
+            <p>
+                Set distance to source as 0 and all other vertices as infinity (∞). Mark all vertices as unvisited.
+            </p>
+            
+            <p><strong>Step 2: Select Minimum Distance Vertex</strong></p>
+            <p>
+                From all unvisited vertices, select the vertex with minimum distance value. Initially, this will be the source vertex.
+            </p>
+            
+            <p><strong>Step 3: Update Neighbors</strong></p>
+            <p>
+                For the selected vertex, examine all its unvisited neighbors. Calculate their tentative distances through the 
+                current vertex. If this distance is less than the previously recorded distance, update it.
+            </p>
+            
+            <p><strong>Step 4: Mark as Visited</strong></p>
+            <p>
+                Mark the current vertex as visited. A visited vertex will not be checked again.
+            </p>
+            
+            <p><strong>Step 5: Repeat</strong></p>
+            <p>
+                Repeat steps 2-4 until all vertices are visited or the destination vertex is reached.
+            </p>
+            
+            <p><strong>Step 6: Extract Path</strong></p>
+            <p>
+                Use the parent array to backtrack from destination to source to get the shortest path.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Pseudocode</h3>
+            <div class="pseudocode">
+<span class="comment">// Dijkstra's Algorithm for Shortest Path</span>
+
+<span class="keyword">FUNCTION</span> <span class="function">Dijkstra</span>(Graph, source):
+    <span class="comment">// Initialize distances and visited set</span>
+    <span class="keyword">CREATE</span> distance[] <span class="keyword">OF SIZE</span> V
+    <span class="keyword">CREATE</span> visited[] <span class="keyword">OF SIZE</span> V
+    <span class="keyword">CREATE</span> parent[] <span class="keyword">OF SIZE</span> V
+    
+    <span class="comment">// Set all distances to infinity and visited to false</span>
+    <span class="keyword">FOR EACH</span> vertex v <span class="keyword">IN</span> Graph:
+        distance[v] ← ∞
+        visited[v] ← <span class="keyword">FALSE</span>
+        parent[v] ← <span class="keyword">NULL</span>
+    
+    <span class="comment">// Distance to source is 0</span>
+    distance[source] ← 0
+    
+    <span class="comment">// Process all vertices</span>
+    <span class="keyword">FOR</span> count ← 1 <span class="keyword">TO</span> V:
+        <span class="comment">// Find vertex with minimum distance from unvisited vertices</span>
+        u ← vertex <span class="keyword">IN</span> unvisited <span class="keyword">WITH</span> minimum distance[u]
+        
+        <span class="comment">// Mark the picked vertex as visited</span>
+        visited[u] ← <span class="keyword">TRUE</span>
+        
+        <span class="comment">// Update distance values of adjacent vertices</span>
+        <span class="keyword">FOR EACH</span> neighbor v <span class="keyword">OF</span> u:
+            <span class="keyword">IF</span> visited[v] = <span class="keyword">FALSE</span>:
+                <span class="comment">// Calculate new distance through u</span>
+                newDistance ← distance[u] + weight(u, v)
+                
+                <span class="comment">// Update if new distance is shorter</span>
+                <span class="keyword">IF</span> newDistance < distance[v]:
+                    distance[v] ← newDistance
+                    parent[v] ← u
+    
+    <span class="keyword">RETURN</span> distance[], parent[]
+
+<span class="comment">// Extract shortest path from source to destination</span>
+<span class="keyword">FUNCTION</span> <span class="function">GetPath</span>(parent[], source, destination):
+    path ← []
+    current ← destination
+    
+    <span class="keyword">WHILE</span> current ≠ <span class="keyword">NULL</span>:
+        path.<span class="function">prepend</span>(current)
+        current ← parent[current]
+    
+    <span class="keyword">RETURN</span> path
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example Walkthrough</h3>
+            <p>
+                Consider a simple AMTS network with 6 bus stops:
+            </p>
+            <ul>
+                <li><strong>Stop 0:</strong> Kalupur Railway Station (Source)</li>
+                <li><strong>Stop 1:</strong> Maninagar</li>
+                <li><strong>Stop 2:</strong> Satellite</li>
+                <li><strong>Stop 3:</strong> Vastrapur</li>
+                <li><strong>Stop 4:</strong> Gota (Destination)</li>
+                <li><strong>Stop 5:</strong> Naroda</li>
+            </ul>
+            <p style="margin-top: 1rem;">
+                The algorithm will explore all possible paths from Kalupur to Gota, always choosing the path with 
+                the smallest cumulative distance at each step, until it finds the optimal route.
+            </p>
+        </div>
+    </section>
+
+    <!-- Simulation Section -->
+    <section id="simulation">
+        <h2>🎮 Interactive Simulation</h2>
+        <p style="text-align: center; color: #1e3c72; font-weight: 600; font-size: 1.2rem; margin-bottom: 2rem;">
+            Visualize Dijkstra's Algorithm finding the shortest AMTS bus route
+        </p>
+
+        <div class="predefined-graph">
+            <h3>📍 Predefined AMTS Bus Network</h3>
+            <p>We have created a realistic AMTS bus network with the following stops:</p>
+            <ul>
+                <li><strong>Stop 0:</strong> Kalupur Railway Station</li>
+                <li><strong>Stop 1:</strong> Maninagar</li>
+                <li><strong>Stop 2:</strong> Satellite</li>
+                <li><strong>Stop 3:</strong> Vastrapur</li>
+                <li><strong>Stop 4:</strong> Gota</li>
+                <li><strong>Stop 5:</strong> Naroda</li>
+            </ul>
+            <p style="margin-top: 1rem; font-weight: 600; color: #1e3c72;">
+                The distances between connected stops are pre-configured based on approximate real distances.
+            </p>
+        </div>
+
+        <div class="input-grid">
+            <div class="input-group">
+                <label for="sourceStop">🚏 Source Bus Stop:</label>
+                <select id="sourceStop">
+                    <option value="0">Kalupur Railway Station</option>
+                    <option value="1">Maninagar</option>
+                    <option value="2">Satellite</option>
+                    <option value="3">Vastrapur</option>
+                    <option value="4">Gota</option>
+                    <option value="5">Naroda</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="destStop">🎯 Destination Bus Stop:</label>
+                <select id="destStop">
+                    <option value="0">Kalupur Railway Station</option>
+                    <option value="1">Maninagar</option>
+                    <option value="2">Satellite</option>
+                    <option value="3">Vastrapur</option>
+                    <option value="4" selected>Gota</option>
+                    <option value="5">Naroda</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button onclick="runSimulation()">🚀 Find Shortest Route</button>
+            <button class="secondary-button" onclick="showGraph()">📊 Show Network Graph</button>
+            <button class="reset-button" onclick="resetSimulation()">🔄 Reset</button>
+        </div>
+
+        <canvas id="graphCanvas" width="900" height="600"></canvas>
+
+        <div id="stepInfo"></div>
+        <div id="distanceTableContainer"></div>
+        <div id="resultContainer"></div>
+    </section>
+
+    <!-- Complexity Section -->
+    <section id="complexity">
+        <h2>Complexity Analysis</h2>
+
+        <div class="card">
+            <h3>Time Complexity</h3>
+            <table class="complexity-table">
+                <tr>
+                    <td>Initialization</td>
+                    <td><strong>O(V)</strong></td>
+                </tr>
+                <tr>
+                    <td>Main Loop (Processing all vertices)</td>
+                    <td><strong>O(V)</strong></td>
+                </tr>
+                <tr>
+                    <td>Finding minimum distance vertex (per iteration)</td>
+                    <td><strong>O(V)</strong></td>
+                </tr>
+                <tr>
+                    <td>Updating neighbors (total for all iterations)</td>
+                    <td><strong>O(E)</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>Overall Time Complexity (Simple Implementation)</strong></td>
+                    <td><strong>O(V²)</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>With Priority Queue (Min-Heap)</strong></td>
+                    <td><strong>O((V + E) log V)</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>With Fibonacci Heap</strong></td>
+                    <td><strong>O(E + V log V)</strong></td>
+                </tr>
+            </table>
+            <p style="margin-top: 1.5rem;">
+                Where <strong>V</strong> is the number of vertices (bus stops) and <strong>E</strong> is the number of edges (direct routes).
+            </p>
+            <p>
+                <strong>For AMTS Network:</strong> With approximately 350 bus stops and thousands of route connections, 
+                using a priority queue implementation is more efficient than the simple O(V²) approach.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Space Complexity</h3>
+            <table class="complexity-table">
+                <tr>
+                    <td>Distance Array</td>
+                    <td><strong>O(V)</strong></td>
+                </tr>
+                <tr>
+                    <td>Visited Array</td>
+                    <td><strong>O(V)</strong></td>
+                </tr>
+                <tr>
+                    <td>Parent Array</td>
+                    <td><strong>O(V)</strong></td>
+                </tr>
+                <tr>
+                    <td>Adjacency List/Matrix</td>
+                    <td><strong>O(V + E)</strong> or <strong>O(V²)</strong></td>
+                </tr>
+                <tr>
+                    <td>Priority Queue (if used)</td>
+                    <td><strong>O(V)</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>Overall Space Complexity</strong></td>
+                    <td><strong>O(V + E)</strong></td>
+                </tr>
+            </table>
+            <p style="margin-top: 1.5rem;">
+                The space complexity is primarily determined by the graph representation. Using an adjacency list 
+                is more space-efficient than an adjacency matrix for sparse graphs.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Detailed Complexity Breakdown</h3>
+            
+            <h3 style="font-size: 1.3rem; margin-top: 2rem;">Simple Array Implementation:</h3>
+            <ul>
+                <li><strong>Initialization:</strong> O(V) - Setting all distances to infinity and visited to false</li>
+                <li><strong>Main Loop:</strong> Runs V times (once for each vertex)</li>
+                <li><strong>Finding Minimum:</strong> O(V) for each iteration → Total O(V²)</li>
+                <li><strong>Updating Neighbors:</strong> O(E) across all iterations</li>
+                <li><strong>Total:</strong> O(V²) + O(E) = O(V²) for dense graphs</li>
+            </ul>
+
+            <h3 style="font-size: 1.3rem; margin-top: 2rem;">Priority Queue (Binary Heap) Implementation:</h3>
+            <ul>
+                <li><strong>Initialization:</strong> O(V) - Creating heap and setting distances</li>
+                <li><strong>Extract Minimum:</strong> O(log V) × V times = O(V log V)</li>
+                <li><strong>Decrease Key:</strong> O(log V) × E times = O(E log V)</li>
+                <li><strong>Total:</strong> O((V + E) log V)</li>
+            </ul>
+
+            <h3 style="font-size: 1.3rem; margin-top: 2rem;">Fibonacci Heap Implementation:</h3>
+            <ul>
+                <li><strong>Extract Minimum:</strong> O(log V) amortized × V times = O(V log V)</li>
+                <li><strong>Decrease Key:</strong> O(1) amortized × E times = O(E)</li>
+                <li><strong>Total:</strong> O(E + V log V) - Theoretically optimal</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>Comparison with Other Shortest Path Algorithms</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Time Complexity</th>
+                        <th>Space Complexity</th>
+                        <th>Edge Weights</th>
+                        <th>Use Case</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Dijkstra's Algorithm</td>
+                        <td>O(V²) or O((V+E) log V)</td>
+                        <td>O(V + E)</td>
+                        <td>Non-negative</td>
+                        <td>Single source, non-negative weights</td>
+                    </tr>
+                    <tr>
+                        <td>Bellman-Ford</td>
+                        <td>O(V × E)</td>
+                        <td>O(V)</td>
+                        <td>Any (including negative)</td>
+                        <td>Negative weights, cycle detection</td>
+                    </tr>
+                    <tr>
+                        <td>Floyd-Warshall</td>
+                        <td>O(V³)</td>
+                        <td>O(V²)</td>
+                        <td>Any (including negative)</td>
+                        <td>All pairs shortest paths</td>
+                    </tr>
+                    <tr>
+                        <td>A* Algorithm</td>
+                        <td>O(E)</td>
+                        <td>O(V)</td>
+                        <td>Non-negative</td>
+                        <td>With heuristic, goal-oriented</td>
+                    </tr>
+                    <tr>
+                        <td>BFS (Unweighted)</td>
+                        <td>O(V + E)</td>
+                        <td>O(V)</td>
+                        <td>Unweighted/Equal weights</td>
+                        <td>Unweighted graphs only</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>Why Dijkstra's for AMTS?</h3>
+            <p>
+                Dijkstra's Algorithm is optimal for AMTS route optimization because:
+            </p>
+            <ul>
+                <li><strong>Non-negative Distances:</strong> All distances between bus stops are positive</li>
+                <li><strong>Single Source:</strong> We typically find routes from one starting point</li>
+                <li><strong>Efficiency:</strong> With priority queue, it's faster than Bellman-Ford for this use case</li>
+                <li><strong>Practical Implementation:</strong> Well-suited for real-time navigation systems</li>
+                <li><strong>Scalability:</strong> Can handle large networks efficiently with proper data structures</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p><strong>🚌 AMTS Shortest Route Optimization using Dijkstra's Algorithm</strong></p>
+        <p>Design and Analysis of Algorithms | Academic Research Project</p>
+        <p style="margin-top: 1rem; font-size: 0.95rem;">Developed for Educational Purposes | © 2024</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem;">Ahmedabad Municipal Transport Service Route Optimization</p>
+    </footer>
+
+    <script>
+        // AMTS Bus Network Configuration
+        const busStops = [
+            { id: 0, name: "Kalupur Railway Station", x: 150, y: 100 },
+            { id: 1, name: "Maninagar", x: 400, y: 150 },
+            { id: 2, name: "Satellite", x: 300, y: 300 },
+            { id: 3, name: "Vastrapur", x: 550, y: 350 },
+            { id: 4, name: "Gota", x: 700, y: 200 },
+            { id: 5, name: "Naroda", x: 500, y: 500 }
+        ];
+
+        // Adjacency matrix representing distances between bus stops (in km)
+        // 0 means no direct route
+        const distanceMatrix = [
+            [0, 8, 5, 0, 0, 12],      // Kalupur
+            [8, 0, 7, 9, 0, 0],       // Maninagar
+            [5, 7, 0, 6, 0, 10],      // Satellite
+            [0, 9, 6, 0, 4, 8],       // Vastrapur
+            [0, 0, 0, 4, 0, 7],       // Gota
+            [12, 0, 10, 8, 7, 0]      // Naroda
+        ];
+
+        const canvas = document.getElementById('graphCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let simulationRunning = false;
+        let currentStep = 0;
+
+        // Initialize - show the graph
+        window.onload = function() {
+            showGraph();
+        };
+
+        // Draw the bus network graph
+        function showGraph() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw edges with distances
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.font = 'bold 14px Arial';
+            ctx.fillStyle = '#1e3c72';
+
+            for (let i = 0; i < busStops.length; i++) {
+                for (let j = i + 1; j < busStops.length; j++) {
+                    if (distanceMatrix[i][j] > 0) {
+                        const stop1 = busStops[i];
+                        const stop2 = busStops[j];
+                        
+                        ctx.beginPath();
+                        ctx.moveTo(stop1.x, stop1.y);
+                        ctx.lineTo(stop2.x, stop2.y);
+                        ctx.stroke();
+
+                        // Draw distance label
+                        const midX = (stop1.x + stop2.x) / 2;
+                        const midY = (stop1.y + stop2.y) / 2;
+                        ctx.fillStyle = 'white';
+                        ctx.fillRect(midX - 15, midY - 10, 30, 20);
+                        ctx.fillStyle = '#dc2626';
+                        ctx.fillText(distanceMatrix[i][j] + 'km', midX - 12, midY + 4);
+                    }
+                }
+            }
+
+            // Draw bus stops as nodes
+            busStops.forEach(stop => {
+                // Outer circle
+                ctx.beginPath();
+                ctx.arc(stop.x, stop.y, 25, 0, 2 * Math.PI);
+                ctx.fillStyle = '#1e3c72';
+                ctx.fill();
+                ctx.strokeStyle = '#2a5298';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Stop number
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(stop.id, stop.x, stop.y);
+
+                // Stop name
+                ctx.fillStyle = '#1e3c72';
+                ctx.font = 'bold 13px Arial';
+                ctx.fillText(stop.name, stop.x, stop.y + 45);
+            });
+        }
+
+        // Highlight a specific node
+        function highlightNode(nodeId, color) {
+            const stop = busStops[nodeId];
+            ctx.beginPath();
+            ctx.arc(stop.x, stop.y, 25, 0, 2 * Math.PI);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(stop.id, stop.x, stop.y);
+        }
+
+        // Highlight an edge
+        function highlightEdge(from, to, color) {
+            const stop1 = busStops[from];
+            const stop2 = busStops[to];
+            
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(stop1.x, stop1.y);
+            ctx.lineTo(stop2.x, stop2.y);
+            ctx.stroke();
+        }
+
+        // Main simulation function
+        async function runSimulation() {
+            if (simulationRunning) return;
+            
+            const source = parseInt(document.getElementById('sourceStop').value);
+            const destination = parseInt(document.getElementById('destStop').value);
+
+            if (source === destination) {
+                alert('Source and destination must be different!');
+                return;
+            }
+
+            simulationRunning = true;
+            document.getElementById('stepInfo').innerHTML = '';
+            document.getElementById('resultContainer').innerHTML = '';
+            
+            showGraph();
+
+            // Highlight source and destination
+            highlightNode(source, '#10b981');
+            highlightNode(destination, '#dc2626');
+
+            document.getElementById('stepInfo').innerHTML = `
+                <div class="step-info" style="background: #d1fae5; border-color: #10b981;">
+                    <strong>🚀 Starting Route Optimization...</strong><br>
+                    Source: <strong>${busStops[source].name}</strong> (Stop ${source})<br>
+                    Destination: <strong>${busStops[destination].name}</strong> (Stop ${destination})
+                </div>
+            `;
+
+            // Run Dijkstra's algorithm with visualization
+            const result = await dijkstraVisualized(source, destination);
+
+            if (result.distance === Infinity) {
+                document.getElementById('resultContainer').innerHTML = `
+                    <div class="result" style="background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%);">
+                        <h3>❌ No Route Found</h3>
+                        <p>There is no direct or indirect route between these stops in the current network.</p>
+                    </div>
+                `;
+            } else {
+                displayFinalResult(result, source, destination);
+            }
+
+            simulationRunning = false;
+        }
+
+        // Dijkstra's algorithm with step-by-step visualization
+        async function dijkstraVisualized(source, destination) {
+            const n = busStops.length;
+            const distance = new Array(n).fill(Infinity);
+            const visited = new Array(n).fill(false);
+            const parent = new Array(n).fill(-1);
+            
+            distance[source] = 0;
+
+            // Create initial distance table
+            createDistanceTable(distance, visited, source);
+
+            await sleep(1000);
+
+            for (let count = 0; count < n; count++) {
+                // Find minimum distance vertex
+                let minDist = Infinity;
+                let u = -1;
+                
+                for (let v = 0; v < n; v++) {
+                    if (!visited[v] && distance[v] < minDist) {
+                        minDist = distance[v];
+                        u = v;
+                    }
+                }
+
+                if (u === -1 || minDist === Infinity) break;
+
+                visited[u] = true;
+                
+                // Highlight current node
+                showGraph();
+                highlightNode(source, '#10b981');
+                highlightNode(destination, '#dc2626');
+                highlightNode(u, '#fbbf24');
+
+                // Show visited nodes
+                for (let i = 0; i < n; i++) {
+                    if (visited[i] && i !== source && i !== destination && i !== u) {
+                        highlightNode(i, '#60a5fa');
+                    }
+                }
+
+                document.getElementById('stepInfo').innerHTML = `
+                    <div class="step-info">
+                        <strong>Step ${count + 1}: Processing ${busStops[u].name} (Stop ${u})</strong><br>
+                        Current shortest distance from source: <strong>${distance[u]} km</strong><br>
+                        Examining all neighbors of Stop ${u}...
+                    </div>
+                `;
+
+                updateDistanceTable(distance, visited, u);
+                await sleep(1500);
+
+                // Update distances of neighbors
+                for (let v = 0; v < n; v++) {
+                    if (!visited[v] && distanceMatrix[u][v] > 0) {
+                        const newDist = distance[u] + distanceMatrix[u][v];
+                        
+                        if (newDist < distance[v]) {
+                            distance[v] = newDist;
+                            parent[v] = u;
+
+                            // Highlight the edge being considered
+                            highlightEdge(u, v, '#10b981');
+
+                            document.getElementById('stepInfo').innerHTML = `
+                                <div class="step-info" style="background: #dcfce7; border-color: #10b981;">
+                                    <strong>✓ Distance Updated!</strong><br>
+                                    Route: ${busStops[u].name} → ${busStops[v].name}<br>
+                                    Previous distance to Stop ${v}: ${distance[v] === newDist ? '∞' : distance[v] - distanceMatrix[u][v]} km<br>
+                                    New distance via Stop ${u}: ${distance[u]} + ${distanceMatrix[u][v]} = <strong>${newDist} km</strong>
+                                </div>
+                            `;
+
+                            updateDistanceTable(distance, visited, u);
+                            await sleep(1500);
+                        }
+                    }
+                }
+
+                // If destination is processed, we can stop
+                if (u === destination) {
+                    document.getElementById('stepInfo').innerHTML += `
+                        <div class="step-info" style="background: #d1fae5; border-color: #10b981;">
+                            <strong>🎯 Destination Reached!</strong><br>
+                            Shortest distance found: <strong>${distance[destination]} km</strong>
+                        </div>
+                    `;
+                    break;
+                }
+            }
+
+            return {
+                distance: distance[destination],
+                path: reconstructPath(parent, source, destination)
+            };
+        }
+
+        // Reconstruct path from parent array
+        function reconstructPath(parent, source, destination) {
+            const path = [];
+            let current = destination;
+
+            while (current !== -1) {
+                path.unshift(current);
+                current = parent[current];
+            }
+
+            return path[0] === source ? path : [];
+        }
+
+        // Create distance table
+        function createDistanceTable(distance, visited, source) {
+            let html = '<div class="table-container"><h3>Distance Table (from Source)</h3><table>';
+            html += '<thead><tr><th>Stop ID</th><th>Stop Name</th><th>Distance (km)</th><th>Visited</th></tr></thead><tbody>';
+
+            for (let i = 0; i < busStops.length; i++) {
+                const dist = distance[i] === Infinity ? '∞' : distance[i];
+                const vis = visited[i] ? '✓' : '✗';
+                const rowColor = i === source ? 'style="background: #d1fae5;"' : '';
+                
+                html += `<tr ${rowColor}>
+                    <td><strong>${i}</strong></td>
+                    <td>${busStops[i].name}</td>
+                    <td id="dist-${i}"><strong>${dist}</strong></td>
+                    <td id="vis-${i}">${vis}</td>
+                </tr>`;
+            }
+
+            html += '</tbody></table></div>';
+            document.getElementById('distanceTableContainer').innerHTML = html;
+        }
+
+        // Update distance table
+        function updateDistanceTable(distance, visited, currentNode) {
+            for (let i = 0; i < busStops.length; i++) {
+                const dist = distance[i] === Infinity ? '∞' : distance[i];
+                const vis = visited[i] ? '✓' : '✗';
+                
+                document.getElementById(`dist-${i}`).innerHTML = `<strong>${dist}</strong>`;
+                document.getElementById(`vis-${i}`).textContent = vis;
+
+                if (i === currentNode) {
+                    document.getElementById(`dist-${i}`).parentElement.style.background = '#fef3c7';
+                } else if (visited[i]) {
+                    document.getElementById(`dist-${i}`).parentElement.style.background = '#dbeafe';
+                } else {
+                    document.getElementById(`dist-${i}`).parentElement.style.background = 'white';
+                }
+            }
+        }
+
+        // Display final result
+        function displayFinalResult(result, source, destination) {
+            showGraph();
+
+            // Draw the shortest path
+            for (let i = 0; i < result.path.length - 1; i++) {
+                highlightEdge(result.path[i], result.path[i + 1], '#10b981');
+            }
+
+            // Highlight all nodes in the path
+            result.path.forEach((nodeId, index) => {
+                if (index === 0) {
+                    highlightNode(nodeId, '#10b981');
+                } else if (index === result.path.length - 1) {
+                    highlightNode(nodeId, '#dc2626');
+                } else {
+                    highlightNode(nodeId, '#fbbf24');
+                }
+            });
+
+            const pathNames = result.path.map(id => busStops[id].name).join(' → ');
+
+            let html = '<div class="result">';
+            html += '<h3>🎉 Shortest Route Found!</h3>';
+            html += `<div class="result-value">${result.distance} km</div>`;
+            html += `<div class="route-path">
+                <strong>Route:</strong><br>
+                ${pathNames}
+            </div>`;
+            html += `<p style="margin-top: 1.5rem; font-size: 1.1rem;">
+                <strong>Number of Stops:</strong> ${result.path.length}<br>
+                <strong>Intermediate Stops:</strong> ${result.path.length - 2}
+            </p>`;
+            html += '</div>';
+
+            document.getElementById('resultContainer').innerHTML = html;
+
+            document.getElementById('stepInfo').innerHTML += `
+                <div class="step-info" style="background: #d1fae5; border-color: #10b981;">
+                    <strong>✅ Algorithm Complete!</strong><br>
+                    The shortest route from ${busStops[source].name} to ${busStops[destination].name} 
+                    has been found with total distance of <strong>${result.distance} km</strong>.
+                </div>
+            `;
+        }
+
+        // Reset simulation
+        function resetSimulation() {
+            simulationRunning = false;
+            currentStep = 0;
+            document.getElementById('stepInfo').innerHTML = '';
+            document.getElementById('distanceTableContainer').innerHTML = '';
+            document.getElementById('resultContainer').innerHTML = '';
+            showGraph();
+        }
+
+        // Sleep utility
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Smooth scrolling
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+    </script>
+</body>
+</html>  
